@@ -112,9 +112,11 @@ function flatten_cps_named_do_right(v, r, cont) {
         {
             v: v,
             r: r,
-            cont: cont
+            cont: cont // C0
         }
     ];
+    
+    //C4 = [f_right, D4]
 }
 
 /** 
@@ -125,15 +127,15 @@ function flatten_cps_named_do_right(v, r, cont) {
  * @returns {number[]}
  */
 
-function apply__(c, arg) {
-    if (c[0] === do_right_continuation) {
+function apply__(c, arg) {  // A0
+    if (c[0] === do_right_continuation) { // 
         /** @type {Do_Right_Data} */
         const c_data = /** @type {Do_Right_Data} */ (c[1]);
 
         const left = arg;
-
-        left.push(c_data.v);
-
+          
+        left.push(c_data.v); // [].push(1)
+            //[1] c[2]
         return flatten_cps_named(c_data.r, left, c_data.cont);
 
     } else if (c[0] === done) {
@@ -154,7 +156,7 @@ function flatten_cps_named(t, acc, cont) {
     switch (t.tag) {
         case Tree_Tag.L:
             // base case: call the continuation with the accumulator
-            return apply__(cont, acc);
+            return apply__(cont, acc); // C1, A0
 
         case Tree_Tag.N:
             //Recursive case: create a named continuation
@@ -163,6 +165,10 @@ function flatten_cps_named(t, acc, cont) {
                 t.l,
                 acc,
                 flatten_cps_named_do_right(t.v, t.r, cont)
+
+                // 2, A0, C4
+                //1, A0, C2
+                // L, A0, C1
             );
     }
 }
