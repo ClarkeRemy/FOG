@@ -73,7 +73,7 @@ function matchState(state, tree) {
         matchState(p.left, tree.l) &&
         matchState(p.right, tree.r);
 }
-    
+
 
 /**
  * SEARCH
