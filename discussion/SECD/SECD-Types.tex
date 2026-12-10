@@ -1,0 +1,55 @@
+type	description
+	
+list	the list representation used by the machine
+code	a list of instructions
+instructions	The 21 instruction forms
+value 	the seven possible forms of a value
+environment	a list of values
+stack	the evaluation stack containing values
+dump	a stack of saved execution triples
+	
+	secd are registers
+
+List of instructions:
+Code = List (Instructions)
+
+List of values:
+Environment = List(Value)
+
+List of instruction type:
+Instruction : PUSHENV | HD | TL | RET
+| PUSH | POP | MAKEFCL(Code) | AP
+| UNIT | UNUNIT | PAIR | UNPAIR
+| MAKECCL(Code,Code) | FST | SND
+| INL | INR | CASE(Code,Code)
+| MAKEOCL(Code) | READ | DUP
+
+Notation:              meaning
+[]                     empty list            
+x:l                    Infix cons
+[x1,...,xn]            a list constructed from the elements x1,...,xn
+
+
+empty list: [], a list containing no elements, it is the starting and ending point of the list representation we will use.
+
+cons: x:l, this is cons operation, it constructs a new list by placing an element x at the beginning of an existing list l.
+
+x: the element being added
+l: the existing list to which we add that element
+
+For example:
+
+a:[]
+
+means:
+construct a list whose first element is a, followed by the empty list.
+the result is: 
+
+[a]
+
+now consider: b:(a:[])
+
+first, we have:
+a:[]
+
+which prodcues: 
