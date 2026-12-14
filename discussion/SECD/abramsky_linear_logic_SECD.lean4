@@ -1,0 +1,77 @@
+namespace SECD
+
+inductive Instr
+| PUSHENV
+| HD
+| TL
+| RET
+| PUSH
+| POP
+| MAKEFCL : List Instr                     -> Instr
+| AP
+| UNIT
+| UNUNIT
+| PAIR
+| UNPAIR
+| MAKECCL : Prod (List Instr) (List Instr) -> Instr
+| FST
+| SND
+| INL
+| INR
+| CASE    : Prod (List Instr) (List Instr) -> Instr
+| MAKEOCL : List Instr                     -> Instr
+| READ
+| DUP
+
+abbrev Code := List Instr
+
+inductive Value
+| unit
+| pair : Prod Value Value                   -> Value
+| inl  : Value                              -> Value
+| inr  : Value                              -> Value
+| fcl  : Prod Code (List Value)             -> Value
+| ccl  : Prod (Prod Code Code) (List Value) -> Value
+| ocl  : Prod Code (List Value)             -> Value
+| env  : List Value                         -> Value
+
+
+abbrev Stack := List Value
+abbrev Env   := List Value
+def SEC  := (Prod Stack (Prod Env Code))
+def Dump := List SEC
+def SECD := Prod SEC Dump
+
+
+def step : SECD -> Option SECD
+-- | ((s,e,c),d) =>
+| ((                     s,      e, .PUSHENV         :: c),               d) => .some ((.env e           :: s ,      e , c ),            d)
+| ((.pair (v,l)       :: s,      e, .HD              :: c),               d) => .some ((v                :: s ,      e , c ),            d)
+| ((.pair (v,l)       :: s,      e, .TL              :: c),               d) => .some ((l                :: s ,      e , c ),            d)
+| ((v                 :: s,      e, .RET             :: c), (s',e',c') :: d) => .some ((v                :: s',      e', c'),            d)
+| ((v                 :: s,      e, .PUSH            :: c),               d) => .some ((                    s , v :: e , c ),            d)
+| ((                     s, v :: e, .POP             :: c),               d) => .some ((                    s ,      e , c ),            d)
+| ((                     s,      e, .MAKEFCL c'      :: c),               d) => .some ((.fcl (c',e)      :: s ,      e , c ),            d)
+| ((                     s,      e, .UNIT            :: c),               d) => .some ((.unit            :: s ,      e , c ),            d)
+| ((.unit             :: s,      e, .UNUNIT          :: c),               d) => .some ((                    s ,      e , c ),            d)
+| ((v :: w            :: s,      e, .PAIR            :: c),               d) => .some ((.pair (v,w)      :: s ,      e , c ),            d)
+| ((.pair (v,w)       :: s,      e, .UNPAIR          :: c),               d) => .some ((v :: w           :: s ,      e , c ),            d)
+| ((.fcl (c',e')      :: s, v :: e, .AP              :: c),               d) => .some ((                    [], v :: e', c'), (s,e,c) :: d)
+| ((                     s,      e, .MAKECCL (c1,c2) :: c),               d) => .some ((.ccl ((c1,c2),e) :: s ,      e , c ),            d)
+| ((.ccl ((c1,c2),e') :: s,      e, .FST             :: c),               d) => .some ((                    [],      e', c1), (s,e,c) :: d)
+| ((.ccl ((c1,c2),e') :: s,      e, .SND             :: c),               d) => .some ((                    [],      e', c2), (s,e,c) :: d)
+| ((v                 :: s,      e, .INL             :: c),               d) => .some ((.inl v           :: s ,      e , c ),            d)
+| ((v                 :: s,      e, .INR             :: c),               d) => .some ((.inr v           :: s ,      e , c ),            d)
+| ((                     s,      e, .MAKEOCL c'      :: c),               d) => .some ((.ocl (c',e)      :: s ,      e , c ),            d)
+| ((.ocl (c',e')      :: s,      e, .READ            :: c),               d) => .some ((                    [],      e', c'), (s,e,c) :: d)
+| ((v                 :: s,      e, .DUP             :: c),               d) => .some ((v :: v           :: s ,      e , c ),            d)
+| _ => .none
+
+partial def eval_aux  (machine : SECD) (n : Nat) : Prod SECD Nat :=
+  match step machine with | .none => (machine, n) | .some new_machine => eval_aux new_machine (n + 1)
+
+def evaluate : SECD -> Prod SECD Nat
+| machine => eval_aux machine 0
+
+
+end SECD
